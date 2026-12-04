@@ -12,6 +12,7 @@ import CheckboxItem from "../../Controls/CheckboxItem";
 import {
   eventKey,
   eventRoutePayload,
+  hasRegistrantList,
   openEventPost,
 } from "../../../utilities/events";
 import styles from "./EventRail.module.scss";
@@ -196,17 +197,19 @@ const EventRail = ({
                     <EyeIcon />
                   </button>
 
-                  <button
-                    type="button"
-                    className={styles.action}
-                    title={t("Registrants")}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onOpen(eventRoutePayload(event, { registrants: true }));
-                    }}
-                  >
-                    <UserCircleIcon />
-                  </button>
+                  {hasRegistrantList(event) && (
+                    <button
+                      type="button"
+                      className={styles.action}
+                      title={t("Registrants")}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onOpen(eventRoutePayload(event, { registrants: true }));
+                      }}
+                    >
+                      <UserCircleIcon />
+                    </button>
+                  )}
 
                   <button
                     type="button"

@@ -23,6 +23,14 @@
   container-type: inline-size;
   container-name: svv-shell;
 
+  // Every skin shipped here is light, and the widget paints its own palette
+  // rather than following the host page. Pinning the scheme keeps the parts the
+  // browser draws for us — the <option> list above all — on the same side as
+  // the text we put in them: a page (or an OS) in dark mode used to hand the
+  // select a dark popup while our option text stayed dark, and vice versa under
+  // the dark schemes, which override this with `color-scheme: dark`.
+  color-scheme: light;
+
   --svv-text: var(--svv-v2-text, #17112d);
   --svv-text-muted: var(--svv-v2-text-muted, #6b6878);
   --svv-bg: var(--svv-v2-bg, #ffffff);

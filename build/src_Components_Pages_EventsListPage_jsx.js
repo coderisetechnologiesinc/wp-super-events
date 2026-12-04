@@ -1590,7 +1590,8 @@ const initialEvent = settings => {
       timezone,
       duration: Number(defaults.default_duration || 1) * 60,
       recurrence: null,
-      is_hidden: false
+      is_hidden: false,
+      add_qr_code: false
     },
     tickets: [],
     product: {
@@ -1677,7 +1678,7 @@ const recurrencePayload = (recurrence, isNew) => {
   if (Number(recurrence.end_times) > 0) payload.end_times = (0,_utilities_numbers__WEBPACK_IMPORTED_MODULE_1__.toInteger)(recurrence.end_times);else if (recurrence.end_date_time) payload.end_date_time = recurrence.end_date_time;
   return payload;
 };
-const eventPayload = (event, isNew, freePlan) => {
+const eventPayload = (event, isNew, freePlan, occurrence = null) => {
   const {
     meeting,
     filters
@@ -1698,6 +1699,9 @@ const eventPayload = (event, isNew, freePlan) => {
       duration: Number(meeting.duration),
       recurrence: meeting.recurrence ? recurrencePayload(meeting.recurrence, isNew) : null,
       is_hidden: Boolean(meeting.is_hidden),
+      ...(event.location === "offline" && !occurrence ? {
+        add_qr_code: Boolean(meeting.add_qr_code)
+      } : {}),
       [isNew ? "startTime" : "start_time"]: meeting.startTime,
       [isNew ? "eventType" : "type"]: type
     },
@@ -1740,13 +1744,13 @@ const eventPayload = (event, isNew, freePlan) => {
 // The event endpoint rejects an update that carries only registrants ("Invalid
 // meeting type"), so a manual registration resends the event as loaded with
 // the new registrants attached, the way the event form's registrants step does.
-const registrantsPayload = (data, location, freePlan, registrants) => eventPayload({
+const registrantsPayload = (data, location, freePlan, registrants, occurrence = null) => eventPayload({
   ...loadEvent(data, location),
   registrants: registrants.map(registrant => ({
     ...registrant,
     status: "create"
   }))
-}, false, freePlan);
+}, false, freePlan, occurrence);
 
 /***/ }),
 
@@ -2241,7 +2245,7 @@ const EventCard = ({
             getMeetingURL();
           },
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)(_heroicons_react_24_outline__WEBPACK_IMPORTED_MODULE_4__["default"], {})
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("button", {
+        }), (0,_utilities_events__WEBPACK_IMPORTED_MODULE_0__.hasRegistrantList)(meeting) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_3__.jsx)("button", {
           type: "button",
           className: _EventCard_module_scss__WEBPACK_IMPORTED_MODULE_2__["default"].action,
           title: "Registrants",
@@ -2506,7 +2510,7 @@ const EventRail = ({
                 (0,_utilities_events__WEBPACK_IMPORTED_MODULE_0__.openEventPost)(event.post_id);
               },
               children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)(_heroicons_react_24_outline__WEBPACK_IMPORTED_MODULE_6__["default"], {})
-            }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
+            }), (0,_utilities_events__WEBPACK_IMPORTED_MODULE_0__.hasRegistrantList)(event) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_5__.jsx)("button", {
               type: "button",
               className: _EventRail_module_scss__WEBPACK_IMPORTED_MODULE_4__["default"].action,
               title: t("Registrants"),
@@ -2722,7 +2726,7 @@ const EventRows = ({
             (0,_utilities_events__WEBPACK_IMPORTED_MODULE_0__.openEventPost)(event.post_id);
           },
           children: /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)(_heroicons_react_24_outline__WEBPACK_IMPORTED_MODULE_5__["default"], {})
-        }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
+        }), (0,_utilities_events__WEBPACK_IMPORTED_MODULE_0__.hasRegistrantList)(event) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_4__.jsx)("button", {
           type: "button",
           className: _EventRows_module_scss__WEBPACK_IMPORTED_MODULE_3__["default"].action,
           title: t("Registrants"),
@@ -4761,6 +4765,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   generateEventData: () => (/* binding */ generateEventData),
 /* harmony export */   getEvent: () => (/* binding */ getEvent),
 /* harmony export */   getFeaturedImage: () => (/* binding */ getFeaturedImage),
+/* harmony export */   hasRegistrantList: () => (/* binding */ hasRegistrantList),
 /* harmony export */   isOnlineEvent: () => (/* binding */ isOnlineEvent),
 /* harmony export */   openEventPost: () => (/* binding */ openEventPost),
 /* harmony export */   updateEvent: () => (/* binding */ updateEvent)
@@ -4842,6 +4847,13 @@ const eventRoutePayload = (event, {
     registrants_view: true
   } : {})
 });
+
+// Registrants are held by the occurrence, never by the series: a recurring
+// event's row stands for every date at once, so there is no one list to open —
+// only the rows inside its occurrences view have one. The mapper reads the same
+// "Recurring" type for a series and for its occurrences, so what tells them
+// apart is the occurrence_id (null on a series row, by design).
+const hasRegistrantList = event => event.recurrence !== "Recurring" || Boolean(event.occurrence_id);
 const eventAdminPath = (selected, fallbackProvider = "offline") => {
   const provider = selected.provider || selected.type || fallbackProvider;
   const pathType = String(provider).toLowerCase() === "zoom" ? "zoom" : "offline";
@@ -5884,4 +5896,4 @@ __webpack_require__.r(__webpack_exports__);
 /***/ })
 
 }]);
-//# sourceMappingURL=src_Components_Pages_EventsListPage_jsx.js.map?ver=350c0d45ae3e8ce156d3
+//# sourceMappingURL=src_Components_Pages_EventsListPage_jsx.js.map?ver=7cf3a57ead1a690e3408

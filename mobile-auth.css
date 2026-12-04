@@ -1,0 +1,202 @@
+html.wp-toolbar:has(body.servv-mobile-auth) {
+	padding-top: 0;
+}
+
+body.servv-mobile-auth {
+	--servv-admin-canvas: #e4e9f373;
+	--servv-hover-surface: color-mix(in srgb, #6436c9 8%, white);
+	--servv-hover-border: color-mix(in srgb, #6436c9 60%, white);
+	color: #151b2b;
+	font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+body.servv-mobile-auth #wpadminbar,
+body.servv-mobile-auth #adminmenumain,
+body.servv-mobile-auth #wpfooter,
+body.servv-mobile-auth #screen-meta,
+body.servv-mobile-auth #screen-meta-links,
+body.servv-mobile-auth .update-nag,
+body.servv-mobile-auth #description-approve,
+body.servv-mobile-auth #description-reject,
+body.servv-mobile-auth #wpbody-content .notice:not(.notice-error):not(.notice-success) {
+	display: none;
+}
+
+body.servv-mobile-auth #wpcontent {
+	margin-left: 0;
+	padding-left: 0;
+}
+
+body.servv-mobile-auth #wpbody-content {
+	min-height: 100vh;
+	min-height: 100dvh;
+	padding-bottom: 0;
+	background: var(--servv-admin-canvas);
+}
+
+body.servv-mobile-auth .wrap {
+	box-sizing: border-box;
+	max-width: 520px;
+	margin: 0 auto;
+	padding: 32px 16px;
+}
+
+body.servv-mobile-auth .wrap *,
+body.servv-mobile-auth .wrap *::before,
+body.servv-mobile-auth .wrap *::after {
+	box-sizing: border-box;
+}
+
+body.servv-mobile-auth .wrap h1 {
+	margin: 0 0 16px;
+	padding: 0;
+	color: #151b2b;
+	font-size: 24px;
+	font-weight: 800;
+	line-height: 32px;
+}
+
+body.servv-mobile-auth .auth-app-card.card {
+	max-width: none;
+	margin: 0;
+	padding: 20px;
+	border: 1px solid #edf1f7;
+	border-radius: 18px;
+	background: #ffffff;
+	box-shadow: 9px 9px 22px #dce2ec, -4px -4px 12px #fbfcfe;
+}
+
+body.servv-mobile-auth .auth-app-card .title {
+	margin: 0 0 8px;
+	color: #151b2b;
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 24px;
+}
+
+body.servv-mobile-auth .auth-app-card p {
+	margin: 0 0 12px;
+	color: #414b63;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+body.servv-mobile-auth .auth-app-card strong {
+	color: #151b2b;
+	font-weight: 600;
+}
+
+body.servv-mobile-auth .auth-app-card .form-wrap {
+	margin-top: 20px;
+}
+
+body.servv-mobile-auth .auth-app-card .form-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0 0 20px;
+	padding: 0;
+}
+
+body.servv-mobile-auth .auth-app-card .form-field label {
+	display: block;
+	margin: 0;
+	color: #39415a;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 19px;
+}
+
+body.servv-mobile-auth .auth-app-card .form-field input[type="text"] {
+	width: 100%;
+	height: 40px;
+	margin: 0;
+	padding: 0 14px;
+	border: 1px solid #e8edf5;
+	border-radius: 12px;
+	background: #ffffff;
+	box-shadow: inset 4px 4px 9px #dce2ec, inset -2px -2px 6px #fbfcfe;
+	color: #151b2b;
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 500;
+	transition: border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.servv-mobile-auth .auth-app-card .form-field input[type="text"]:focus {
+	outline: none;
+	border-color: #c3a8f3;
+	box-shadow: inset 4px 4px 10px #dce2ec, inset -2px -2px 7px #fbfcfe, 0 0 0 3px rgba(234, 226, 251, 0.85);
+}
+
+body.servv-mobile-auth .auth-app-card .button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 40px;
+	min-height: 40px;
+	margin: 0;
+	padding: 0 14px;
+	border-radius: 12px;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	text-shadow: none;
+	white-space: normal;
+	cursor: pointer;
+	transition: background 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.servv-mobile-auth .auth-app-card .button:active {
+	border-color: #c3a8f3;
+}
+
+body.servv-mobile-auth .auth-app-card .button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+body.servv-mobile-auth .auth-app-card .button-primary {
+	border: 1px solid #4d2aa3;
+	background-color: #6436c9;
+	box-shadow: 5px 5px 12px #dce2ec, -2px -2px 8px #fbfcfe, inset 0 1px 0 rgba(255, 255, 255, 0.2);
+	color: #ffffff;
+}
+
+body.servv-mobile-auth .auth-app-card .button-primary:hover:not(:disabled) {
+	border-color: #4d2aa3;
+	background-color: #4d2aa3;
+	color: #ffffff;
+}
+
+body.servv-mobile-auth .auth-app-card .button-secondary {
+	margin-top: 12px;
+	border: 1px solid #eff2f8;
+	background: #ffffff;
+	box-shadow: 5px 5px 12px #dce2ec, -2px -2px 8px #fbfcfe;
+	color: #39415a;
+}
+
+body.servv-mobile-auth .auth-app-card .button-secondary:hover:not(:disabled) {
+	border-color: var(--servv-hover-border);
+	background-color: var(--servv-hover-surface);
+	color: #39415a;
+}
+
+body.servv-mobile-auth .auth-app-card .button:focus-visible {
+	outline: none;
+	box-shadow: 5px 5px 12px #dce2ec, -2px -2px 8px #fbfcfe, 0 0 0 3px rgba(234, 226, 251, 0.85);
+}
+
+body.servv-mobile-auth .wrap .notice {
+	margin: 0 0 16px;
+	border-radius: 12px;
+}

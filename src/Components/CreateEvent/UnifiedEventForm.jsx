@@ -1099,16 +1099,14 @@ export default function UnifiedEventForm() {
                                   settings.settings?.currency || "USD"
                                 } ${Number(ticket.price || 0).toFixed(2)}`}
                           </strong>
-                          <PageActionButton
-                            text={editingTicket === ticket.id ? "Done" : "Edit"}
-                            type="secondary"
-                            size="xs"
-                            onAction={() =>
-                              setEditingTicket(
-                                editingTicket === ticket.id ? null : ticket.id,
-                              )
-                            }
-                          />
+                          {editingTicket !== ticket.id && (
+                            <PageActionButton
+                              text="Edit"
+                              type="secondary"
+                              size="xs"
+                              onAction={() => setEditingTicket(ticket.id)}
+                            />
+                          )}
                         </div>
                       ))}
                       {activeTicket && (
@@ -1241,22 +1239,30 @@ export default function UnifiedEventForm() {
                               );
                             })}
                           </div>
-                          <PageActionButton
-                            text="Remove ticket"
-                            type="danger-ghost"
-                            onAction={() => {
-                              patch({
-                                tickets: event.tickets.flatMap((t) =>
-                                  t.id !== activeTicket.id
-                                    ? [t]
-                                    : t.persisted
-                                    ? [{ ...t, action: "remove" }]
-                                    : [],
-                                ),
-                              });
-                              setEditingTicket(null);
-                            }}
-                          />
+                          <div className={styles.ticketEditorActions}>
+                            <PageActionButton
+                              text="Done"
+                              type="secondary"
+                              className={styles.doneButton}
+                              onAction={() => setEditingTicket(null)}
+                            />
+                            <PageActionButton
+                              text="Remove ticket"
+                              type="danger-ghost"
+                              onAction={() => {
+                                patch({
+                                  tickets: event.tickets.flatMap((t) =>
+                                    t.id !== activeTicket.id
+                                      ? [t]
+                                      : t.persisted
+                                      ? [{ ...t, action: "remove" }]
+                                      : [],
+                                  ),
+                                });
+                                setEditingTicket(null);
+                              }}
+                            />
+                          </div>
                         </div>
                       )}
                       {(multiTicketsAllowed(settings.current_plan) ||
@@ -1293,6 +1299,16 @@ export default function UnifiedEventForm() {
                           patch({ notifications: { disable_emails: !value } })
                         }
                       />
+                      {event.location === "offline" && !occurrence && (
+                        <Toggle
+                          label="QR code tickets"
+                          note="Add a check-in QR code to each ticket"
+                          checked={Boolean(meeting.add_qr_code)}
+                          onChange={(value) =>
+                            patchMeeting({ add_qr_code: value })
+                          }
+                        />
+                      )}
                       <Toggle
                         label="Google Calendar"
                         note={

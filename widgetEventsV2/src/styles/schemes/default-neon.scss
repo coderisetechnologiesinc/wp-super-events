@@ -8,6 +8,10 @@
 }
 
 .svv-wgt-v2 {
+  // Dark palette: the parts the browser paints for us — the <option> list, the
+  // scrollbars, the native checkboxes — have to come back dark as well.
+  color-scheme: dark;
+
   --svv-text: #eaf6ff;
   --svv-text-muted: #8fa0b6;
   --svv-bg: #0b1120;

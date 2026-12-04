@@ -1001,4 +1001,4 @@ module.exports = /*#__PURE__*/JSON.parse('[{"type":"header","content":"Placement
 /***/ })
 
 }]);
-//# sourceMappingURL=src_Components_Pages_WidgetPage_jsx.js.map?ver=9873bd60c22c8bf61a51
+//# sourceMappingURL=src_Components_Pages_WidgetPage_jsx.js.map?ver=97fcf16686b6b6bb474e

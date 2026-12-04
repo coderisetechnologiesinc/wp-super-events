@@ -184,6 +184,25 @@ test("create and edit payloads use the backend's respective meeting contracts", 
   assert.equal("tickets" in edit, false);
 });
 
+test("ticket QR codes are requested only for in-person events", () => {
+  const event = initialEvent({});
+  assert.equal(eventPayload(event, true, false).meeting.add_qr_code, false);
+  event.meeting.add_qr_code = true;
+  assert.equal(eventPayload(event, true, false).meeting.add_qr_code, true);
+  assert.equal(eventPayload(event, false, false).meeting.add_qr_code, true);
+  assert.equal(
+    "add_qr_code" in eventPayload(event, false, false, "1700000000").meeting,
+    false,
+  );
+  for (const location of ["zoom", "custom", "hybrid"]) {
+    event.location = location;
+    assert.equal(
+      "add_qr_code" in eventPayload(event, true, false).meeting,
+      false,
+    );
+  }
+});
+
 test("free plan publishes registration capacity and excludes removed tickets", () => {
   const event = initialEvent({});
   event.tickets = [

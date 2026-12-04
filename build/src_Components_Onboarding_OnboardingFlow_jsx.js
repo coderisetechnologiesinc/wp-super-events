@@ -970,6 +970,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   generateEventData: () => (/* binding */ generateEventData),
 /* harmony export */   getEvent: () => (/* binding */ getEvent),
 /* harmony export */   getFeaturedImage: () => (/* binding */ getFeaturedImage),
+/* harmony export */   hasRegistrantList: () => (/* binding */ hasRegistrantList),
 /* harmony export */   isOnlineEvent: () => (/* binding */ isOnlineEvent),
 /* harmony export */   openEventPost: () => (/* binding */ openEventPost),
 /* harmony export */   updateEvent: () => (/* binding */ updateEvent)
@@ -1051,6 +1052,13 @@ const eventRoutePayload = (event, {
     registrants_view: true
   } : {})
 });
+
+// Registrants are held by the occurrence, never by the series: a recurring
+// event's row stands for every date at once, so there is no one list to open —
+// only the rows inside its occurrences view have one. The mapper reads the same
+// "Recurring" type for a series and for its occurrences, so what tells them
+// apart is the occurrence_id (null on a series row, by design).
+const hasRegistrantList = event => event.recurrence !== "Recurring" || Boolean(event.occurrence_id);
 const eventAdminPath = (selected, fallbackProvider = "offline") => {
   const provider = selected.provider || selected.type || fallbackProvider;
   const pathType = String(provider).toLowerCase() === "zoom" ? "zoom" : "offline";
@@ -1419,4 +1427,4 @@ const ForwardRef = /*#__PURE__*/ react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(R
 /***/ })
 
 }]);
-//# sourceMappingURL=src_Components_Onboarding_OnboardingFlow_jsx.js.map?ver=aa58a6aed4f0ba872965
+//# sourceMappingURL=src_Components_Onboarding_OnboardingFlow_jsx.js.map?ver=8f2bcf9dd82846bbd6c3

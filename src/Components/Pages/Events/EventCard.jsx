@@ -1,4 +1,4 @@
-import { eventFormatLabel } from "../../../utilities/events";
+import { eventFormatLabel, hasRegistrantList } from "../../../utilities/events";
 import { useEffect, useState } from "react";
 import {
   ClockIcon,
@@ -92,21 +92,23 @@ const EventCard = ({ meeting, handleOpenEvent }) => {
             <EyeIcon />
           </button>
 
-          <button
-            type="button"
-            className={styles.action}
-            title="Registrants"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleOpenEvent({
-                id: meeting.post_id,
-                occurrence_id: meeting.occurrence_id,
-                registrants_view: true,
-              });
-            }}
-          >
-            <UserCircleIcon />
-          </button>
+          {hasRegistrantList(meeting) && (
+            <button
+              type="button"
+              className={styles.action}
+              title="Registrants"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleOpenEvent({
+                  id: meeting.post_id,
+                  occurrence_id: meeting.occurrence_id,
+                  registrants_view: true,
+                });
+              }}
+            >
+              <UserCircleIcon />
+            </button>
+          )}
 
           <button
             type="button"

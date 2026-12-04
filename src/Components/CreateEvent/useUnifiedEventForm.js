@@ -304,7 +304,7 @@ export default function useUnifiedEventForm() {
     saveLock.current = true;
     setSaving(true);
     try {
-      const data = eventPayload(event, !id, freePlan);
+      const data = eventPayload(event, !id, freePlan, occurrence);
       let imageError = "";
       if (!id) {
         const created = await createEvent(

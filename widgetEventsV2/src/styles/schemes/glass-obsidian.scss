@@ -6,6 +6,10 @@
 }
 
 .svv-wgt-v2 {
+  // Dark palette: the parts the browser paints for us — the <option> list, the
+  // scrollbars, the native checkboxes — have to come back dark as well.
+  color-scheme: dark;
+
   --svv-glass-fill: 8%;
   --svv-glass-control-fill: 10%;
   --svv-glass-reflex-light: 0.3;

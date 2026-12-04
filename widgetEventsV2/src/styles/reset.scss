@@ -64,6 +64,16 @@
     opacity: 1;
   }
 
+  // The option list is drawn by the browser, outside the widget's box, and its
+  // rows carry the select's own colour: under a dark scheme that put light text
+  // on a light popup and the rows read as blank. `Canvas` is whichever ground
+  // the pinned `color-scheme` names — light here, dark in the dark schemes — so
+  // it always sits under text from the same side. The colour stays inherited so
+  // the rows keep the scheme's own ink rather than the system's.
+  :where(select) :where(option, optgroup) {
+    background-color: Canvas;
+  }
+
   :where(dialog) {
     all: revert;
     box-sizing: border-box;
