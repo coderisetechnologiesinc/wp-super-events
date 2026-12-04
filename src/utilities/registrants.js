@@ -171,7 +171,7 @@ export const addRegistrant = async ({ postID, occurrenceId = null, firstName, la
   const location = event.meeting?.provider === "zoom" ? "zoom" : "offline";
   const data = registrantsPayload(event, location, freePlan, [
     { firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim() },
-  ]);
+  ], occurrenceId);
   const response = await axios.patch(`/wp-json/servv-plugin/v1/event/${postID}`, data, {
     headers: getNonceHeaders(),
     params: occurrenceId ? { occurrence_id: occurrenceId } : {},

@@ -394,7 +394,8 @@ const initialEvent = settings => {
       timezone,
       duration: Number(defaults.default_duration || 1) * 60,
       recurrence: null,
-      is_hidden: false
+      is_hidden: false,
+      add_qr_code: false
     },
     tickets: [],
     product: {
@@ -481,7 +482,7 @@ const recurrencePayload = (recurrence, isNew) => {
   if (Number(recurrence.end_times) > 0) payload.end_times = (0,_utilities_numbers__WEBPACK_IMPORTED_MODULE_1__.toInteger)(recurrence.end_times);else if (recurrence.end_date_time) payload.end_date_time = recurrence.end_date_time;
   return payload;
 };
-const eventPayload = (event, isNew, freePlan) => {
+const eventPayload = (event, isNew, freePlan, occurrence = null) => {
   const {
     meeting,
     filters
@@ -502,6 +503,9 @@ const eventPayload = (event, isNew, freePlan) => {
       duration: Number(meeting.duration),
       recurrence: meeting.recurrence ? recurrencePayload(meeting.recurrence, isNew) : null,
       is_hidden: Boolean(meeting.is_hidden),
+      ...(event.location === "offline" && !occurrence ? {
+        add_qr_code: Boolean(meeting.add_qr_code)
+      } : {}),
       [isNew ? "startTime" : "start_time"]: meeting.startTime,
       [isNew ? "eventType" : "type"]: type
     },
@@ -544,13 +548,13 @@ const eventPayload = (event, isNew, freePlan) => {
 // The event endpoint rejects an update that carries only registrants ("Invalid
 // meeting type"), so a manual registration resends the event as loaded with
 // the new registrants attached, the way the event form's registrants step does.
-const registrantsPayload = (data, location, freePlan, registrants) => eventPayload({
+const registrantsPayload = (data, location, freePlan, registrants, occurrence = null) => eventPayload({
   ...loadEvent(data, location),
   registrants: registrants.map(registrant => ({
     ...registrant,
     status: "create"
   }))
-}, false, freePlan);
+}, false, freePlan, occurrence);
 
 /***/ }),
 
@@ -1436,6 +1440,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   generateEventData: () => (/* binding */ generateEventData),
 /* harmony export */   getEvent: () => (/* binding */ getEvent),
 /* harmony export */   getFeaturedImage: () => (/* binding */ getFeaturedImage),
+/* harmony export */   hasRegistrantList: () => (/* binding */ hasRegistrantList),
 /* harmony export */   isOnlineEvent: () => (/* binding */ isOnlineEvent),
 /* harmony export */   openEventPost: () => (/* binding */ openEventPost),
 /* harmony export */   updateEvent: () => (/* binding */ updateEvent)
@@ -1517,6 +1522,13 @@ const eventRoutePayload = (event, {
     registrants_view: true
   } : {})
 });
+
+// Registrants are held by the occurrence, never by the series: a recurring
+// event's row stands for every date at once, so there is no one list to open —
+// only the rows inside its occurrences view have one. The mapper reads the same
+// "Recurring" type for a series and for its occurrences, so what tells them
+// apart is the occurrence_id (null on a series row, by design).
+const hasRegistrantList = event => event.recurrence !== "Recurring" || Boolean(event.occurrence_id);
 const eventAdminPath = (selected, fallbackProvider = "offline") => {
   const provider = selected.provider || selected.type || fallbackProvider;
   const pathType = String(provider).toLowerCase() === "zoom" ? "zoom" : "offline";
@@ -1757,7 +1769,7 @@ const addRegistrant = async ({
     firstName: firstName.trim(),
     lastName: lastName.trim(),
     email: email.trim()
-  }]);
+  }], occurrenceId);
   const response = await _adminApi__WEBPACK_IMPORTED_MODULE_0__["default"].patch(`/wp-json/servv-plugin/v1/event/${postID}`, data, {
     headers: getNonceHeaders(),
     params: occurrenceId ? {
@@ -2065,4 +2077,4 @@ const ForwardRef = /*#__PURE__*/ react__WEBPACK_IMPORTED_MODULE_0__.forwardRef(T
 /***/ })
 
 }]);
-//# sourceMappingURL=src_Components_Pages_EventRegistrantsPage_jsx.js.map?ver=190baa89ae1ad86145ba
+//# sourceMappingURL=src_Components_Pages_EventRegistrantsPage_jsx.js.map?ver=703f366e1ab20df73899

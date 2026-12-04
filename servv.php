@@ -21,6 +21,7 @@ require_once __DIR__ . '/inc/helpers.php';
 require_once __DIR__ . '/inc/api.php';
 require_once __DIR__ . '/inc/n8n.php';
 require_once __DIR__ . '/inc/widget-v2.php';
+require_once __DIR__ . '/inc/mobile-auth.php';
 
 add_action('servv_plugin_delayed_install', 'servv_plugin_make_delayed_install');
 add_action('rest_api_init', 'servv_plugin_register_api_endpoint', 1);

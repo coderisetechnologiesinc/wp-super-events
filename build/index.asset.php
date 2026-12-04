@@ -1,1 +1,1 @@
-<?php return array('dependencies' => array('moment', 'react-jsx-runtime', 'wp-dom-ready', 'wp-element'), 'version' => 'a2d75d18492cfc04f3c0');
+<?php return array('dependencies' => array('moment', 'react-jsx-runtime', 'wp-dom-ready', 'wp-element'), 'version' => '4ede91cc870036539db4');

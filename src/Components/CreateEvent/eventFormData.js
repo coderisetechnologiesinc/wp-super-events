@@ -61,6 +61,7 @@ export const initialEvent = (settings) => {
       duration: Number(defaults.default_duration || 1) * 60,
       recurrence: null,
       is_hidden: false,
+      add_qr_code: false,
     },
     tickets: [],
     product: { price: 0, quantity: Number(defaults.default_quantity) || 5 },
@@ -189,7 +190,7 @@ const recurrencePayload = (recurrence, isNew) => {
   return payload;
 };
 
-export const eventPayload = (event, isNew, freePlan) => {
+export const eventPayload = (event, isNew, freePlan, occurrence = null) => {
   const { meeting, filters } = event;
   const offline = event.location !== "zoom";
   // Hosts are ids in the form, but the event endpoint may describe them as
@@ -208,6 +209,9 @@ export const eventPayload = (event, isNew, freePlan) => {
         ? recurrencePayload(meeting.recurrence, isNew)
         : null,
       is_hidden: Boolean(meeting.is_hidden),
+      ...(event.location === "offline" && !occurrence
+        ? { add_qr_code: Boolean(meeting.add_qr_code) }
+        : {}),
       [isNew ? "startTime" : "start_time"]: meeting.startTime,
       [isNew ? "eventType" : "type"]: type,
     },
@@ -267,7 +271,13 @@ export const eventPayload = (event, isNew, freePlan) => {
 // The event endpoint rejects an update that carries only registrants ("Invalid
 // meeting type"), so a manual registration resends the event as loaded with
 // the new registrants attached, the way the event form's registrants step does.
-export const registrantsPayload = (data, location, freePlan, registrants) =>
+export const registrantsPayload = (
+  data,
+  location,
+  freePlan,
+  registrants,
+  occurrence = null,
+) =>
   eventPayload(
     {
       ...loadEvent(data, location),
@@ -278,4 +288,5 @@ export const registrantsPayload = (data, location, freePlan, registrants) =>
     },
     false,
     freePlan,
+    occurrence,
   );

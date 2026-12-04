@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/qa/qa.php';
 require_once __DIR__ . '/bookings/bookings.php';
 require_once __DIR__ . '/tickets/tickets.php';
+require_once __DIR__ . '/check_in/check_in.php';
 
 // Limits the generation endpoint enforces on its own, so an oversized prompt
 // is refused here instead of travelling to the API to be rejected there.
@@ -25,7 +26,7 @@ function servv_get_event_data($request)
         '/zoom/meetings/'.$servvEventId;
     $occurrenceId = $request->get_param('occurrence_id');
     if(!empty($occurrenceId)) {
-        $apiRoute .= '?occurrence_id='.$occurrenceId;
+        $apiRoute .= '?occurrence_id='.rawurlencode((string) $occurrenceId);
     }
     try {
         $responseBody = servvSendApiRequest($apiRoute);
@@ -262,10 +263,13 @@ function servv_get_event_registrants($request)
     $servvLocationType = get_post_meta($postId, 'servv_event_location_type', true) ?: 'offline';
     $apiRoute = $servvLocationType == 'offline' ? '/offline/meetings/'.$servvEventId.'/registrants' :
         '/zoom/meetings/'.$servvEventId.'/registrants';
-    $params = array_filter($request->get_params(), function ($value) {
-        return !empty($value);
-    });
-    unset($params['post_id']);
+    $params = array_filter(array_intersect_key($request->get_params(), array_flip([
+        'page', 'page_size', 'next_page_token', 'occurrence_id',
+    ])));
+    $checkedIn = $request->get_param('checked_in');
+    if ($checkedIn !== null) {
+        $params['checked_in'] = rest_sanitize_boolean($checkedIn) ? 'true' : 'false';
+    }
     $occurrenceId = $request->get_param('occurrence_id');
     if(!empty($occurrenceId)) {
         $params['occurrence_id'] = $occurrenceId;
@@ -324,7 +328,7 @@ function servv_resend_event_registrants_emails($request)
         '/zoom/meetings/'.$servvEventId.'/registrants/resend';
     $occurrenceId = $request->get_param('occurrence_id');
     if(!empty($occurrenceId)) {
-        $apiRoute .= '?occurrence_id='.$occurrenceId;
+        $apiRoute .= '?occurrence_id='.rawurlencode((string) $occurrenceId);
     }
     try {
         $responseBody = servvSendApiRequest($apiRoute, [], 'POST');
@@ -347,7 +351,7 @@ function servv_resend_event_registrant_email($request)
         '/zoom/meetings/'.$servvEventId.'/registrants/'.$registrantId.'/resend';
     $occurrenceId = $request->get_param('occurrence_id');
     if(!empty($occurrenceId)) {
-        $apiRoute .= '?occurrence_id='.$occurrenceId;
+        $apiRoute .= '?occurrence_id='.rawurlencode((string) $occurrenceId);
     }
     try {
         $responseBody = servvSendApiRequest($apiRoute, [], 'POST');

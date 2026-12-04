@@ -10,21 +10,6 @@ add_action('rest_api_init', function () {
         'callback' => 'servv_get_mobile_status',
         'permission_callback' => 'servv_validate_ajax_permissions',
     ]);
-    register_rest_route(servv_plugin_get_config('plugin_api_namespace'), '/mobile/checkins', [
-        'methods'  => 'GET',
-        'callback' => 'servv_get_mobile_checkins',
-        'permission_callback' => 'servv_validate_ajax_permissions',
-        'args' => [
-            'event_id' => ['required' => true],
-            'occurrence_id' => ['required' => false],
-            'since_revision' => ['required' => false],
-        ],
-    ]);
-    register_rest_route(servv_plugin_get_config('plugin_api_namespace'), '/mobile/checkins/sync', [
-        'methods'  => 'POST',
-        'callback' => 'servv_sync_mobile_checkins',
-        'permission_callback' => 'servv_validate_ajax_permissions',
-    ]);
     register_rest_route(servv_plugin_get_config('plugin_api_namespace'), '/mobile/connect/(?P<service>zoom|calendar|gmail|stripe)', [
         'methods'  => 'GET',
         'callback' => 'servv_get_mobile_connect_url',

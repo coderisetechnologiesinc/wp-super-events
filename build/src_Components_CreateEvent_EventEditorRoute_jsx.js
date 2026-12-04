@@ -3410,11 +3410,11 @@ function UnifiedEventForm() {
                     })]
                   }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("strong", {
                     children: ticket.type === "free" ? "Free" : ticket.type === "donation" ? "Donation" : `${settings.settings?.currency || "USD"} ${Number(ticket.price || 0).toFixed(2)}`
-                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_Controls_PageActionButton__WEBPACK_IMPORTED_MODULE_7__["default"], {
-                    text: editingTicket === ticket.id ? "Done" : "Edit",
+                  }), editingTicket !== ticket.id && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_Controls_PageActionButton__WEBPACK_IMPORTED_MODULE_7__["default"], {
+                    text: "Edit",
                     type: "secondary",
                     size: "xs",
-                    onAction: () => setEditingTicket(editingTicket === ticket.id ? null : ticket.id)
+                    onAction: () => setEditingTicket(ticket.id)
                   })]
                 }, ticket.id)), activeTicket && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
                   className: _UnifiedEventForm_module_scss__WEBPACK_IMPORTED_MODULE_20__["default"].ticketEditor,
@@ -3512,18 +3512,26 @@ function UnifiedEventForm() {
                         })]
                       }, key);
                     })
-                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_Controls_PageActionButton__WEBPACK_IMPORTED_MODULE_7__["default"], {
-                    text: "Remove ticket",
-                    type: "danger-ghost",
-                    onAction: () => {
-                      patch({
-                        tickets: event.tickets.flatMap(t => t.id !== activeTicket.id ? [t] : t.persisted ? [{
-                          ...t,
-                          action: "remove"
-                        }] : [])
-                      });
-                      setEditingTicket(null);
-                    }
+                  }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsxs)("div", {
+                    className: _UnifiedEventForm_module_scss__WEBPACK_IMPORTED_MODULE_20__["default"].ticketEditorActions,
+                    children: [/*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_Controls_PageActionButton__WEBPACK_IMPORTED_MODULE_7__["default"], {
+                      text: "Done",
+                      type: "secondary",
+                      className: _UnifiedEventForm_module_scss__WEBPACK_IMPORTED_MODULE_20__["default"].doneButton,
+                      onAction: () => setEditingTicket(null)
+                    }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(_Controls_PageActionButton__WEBPACK_IMPORTED_MODULE_7__["default"], {
+                      text: "Remove ticket",
+                      type: "danger-ghost",
+                      onAction: () => {
+                        patch({
+                          tickets: event.tickets.flatMap(t => t.id !== activeTicket.id ? [t] : t.persisted ? [{
+                            ...t,
+                            action: "remove"
+                          }] : [])
+                        });
+                        setEditingTicket(null);
+                      }
+                    })]
                   })]
                 }), ((0,_utilities_planLimits__WEBPACK_IMPORTED_MODULE_21__.multiTicketsAllowed)(settings.current_plan) || !activeTickets.length) && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)("button", {
                   className: _UnifiedEventForm_module_scss__WEBPACK_IMPORTED_MODULE_20__["default"].addTicket,
@@ -3556,6 +3564,13 @@ function UnifiedEventForm() {
                     notifications: {
                       disable_emails: !value
                     }
+                  })
+                }), event.location === "offline" && !occurrence && /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(Toggle, {
+                  label: "QR code tickets",
+                  note: "Add a check-in QR code to each ticket",
+                  checked: Boolean(meeting.add_qr_code),
+                  onChange: value => patchMeeting({
+                    add_qr_code: value
                   })
                 }), /*#__PURE__*/(0,react_jsx_runtime__WEBPACK_IMPORTED_MODULE_22__.jsx)(Toggle, {
                   label: "Google Calendar",
@@ -3811,7 +3826,8 @@ const initialEvent = settings => {
       timezone,
       duration: Number(defaults.default_duration || 1) * 60,
       recurrence: null,
-      is_hidden: false
+      is_hidden: false,
+      add_qr_code: false
     },
     tickets: [],
     product: {
@@ -3898,7 +3914,7 @@ const recurrencePayload = (recurrence, isNew) => {
   if (Number(recurrence.end_times) > 0) payload.end_times = (0,_utilities_numbers__WEBPACK_IMPORTED_MODULE_1__.toInteger)(recurrence.end_times);else if (recurrence.end_date_time) payload.end_date_time = recurrence.end_date_time;
   return payload;
 };
-const eventPayload = (event, isNew, freePlan) => {
+const eventPayload = (event, isNew, freePlan, occurrence = null) => {
   const {
     meeting,
     filters
@@ -3919,6 +3935,9 @@ const eventPayload = (event, isNew, freePlan) => {
       duration: Number(meeting.duration),
       recurrence: meeting.recurrence ? recurrencePayload(meeting.recurrence, isNew) : null,
       is_hidden: Boolean(meeting.is_hidden),
+      ...(event.location === "offline" && !occurrence ? {
+        add_qr_code: Boolean(meeting.add_qr_code)
+      } : {}),
       [isNew ? "startTime" : "start_time"]: meeting.startTime,
       [isNew ? "eventType" : "type"]: type
     },
@@ -3961,13 +3980,13 @@ const eventPayload = (event, isNew, freePlan) => {
 // The event endpoint rejects an update that carries only registrants ("Invalid
 // meeting type"), so a manual registration resends the event as loaded with
 // the new registrants attached, the way the event form's registrants step does.
-const registrantsPayload = (data, location, freePlan, registrants) => eventPayload({
+const registrantsPayload = (data, location, freePlan, registrants, occurrence = null) => eventPayload({
   ...loadEvent(data, location),
   registrants: registrants.map(registrant => ({
     ...registrant,
     status: "create"
   }))
-}, false, freePlan);
+}, false, freePlan, occurrence);
 
 /***/ }),
 
@@ -4223,7 +4242,7 @@ function useUnifiedEventForm() {
     saveLock.current = true;
     setSaving(true);
     try {
-      const data = (0,_eventFormData__WEBPACK_IMPORTED_MODULE_8__.eventPayload)(event, !id, freePlan);
+      const data = (0,_eventFormData__WEBPACK_IMPORTED_MODULE_8__.eventPayload)(event, !id, freePlan, occurrence);
       let imageError = "";
       if (!id) {
         const created = await (0,_utilities_events__WEBPACK_IMPORTED_MODULE_5__.createEvent)(event.location === "zoom" ? "zoom" : "offline", data);
@@ -5705,6 +5724,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   generateEventData: () => (/* binding */ generateEventData),
 /* harmony export */   getEvent: () => (/* binding */ getEvent),
 /* harmony export */   getFeaturedImage: () => (/* binding */ getFeaturedImage),
+/* harmony export */   hasRegistrantList: () => (/* binding */ hasRegistrantList),
 /* harmony export */   isOnlineEvent: () => (/* binding */ isOnlineEvent),
 /* harmony export */   openEventPost: () => (/* binding */ openEventPost),
 /* harmony export */   updateEvent: () => (/* binding */ updateEvent)
@@ -5786,6 +5806,13 @@ const eventRoutePayload = (event, {
     registrants_view: true
   } : {})
 });
+
+// Registrants are held by the occurrence, never by the series: a recurring
+// event's row stands for every date at once, so there is no one list to open —
+// only the rows inside its occurrences view have one. The mapper reads the same
+// "Recurring" type for a series and for its occurrences, so what tells them
+// apart is the occurrence_id (null on a series row, by design).
+const hasRegistrantList = event => event.recurrence !== "Recurring" || Boolean(event.occurrence_id);
 const eventAdminPath = (selected, fallbackProvider = "offline") => {
   const provider = selected.provider || selected.type || fallbackProvider;
   const pathType = String(provider).toLowerCase() === "zoom" ? "zoom" : "offline";
@@ -6115,7 +6142,7 @@ const addRegistrant = async ({
     firstName: firstName.trim(),
     lastName: lastName.trim(),
     email: email.trim()
-  }]);
+  }], occurrenceId);
   const response = await _adminApi__WEBPACK_IMPORTED_MODULE_0__["default"].patch(`/wp-json/servv-plugin/v1/event/${postID}`, data, {
     headers: getNonceHeaders(),
     params: occurrenceId ? {
@@ -6348,7 +6375,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
 // extracted by mini-css-extract-plugin
-/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({"timeControl":"G5MqN3QTDf0f1ZRP7n2c","root":"cuF89BwKIpGdzKThM6AU","header":"TP01_oU1_ToRX2QvbZgv","sections":"sleWB6ChmtSgnqg9lLsb","headingRow":"q59ZKFZI0ev6y_Q14lWc","actions":"_DzciE1nbrOwbp3SfFwb","occurrences":"_uA01EpZBXr_QEbag5Tw","occurrencesToggle":"br7GrpwgbEUkxGz_Y9Jt","occurrenceMenu":"TciIBgJ9ehsPdGPykGOI","occurrenceItem":"Whvsj7LdeFKOesoPFnRo","currentOccurrence":"Ce_BfoKKfLK8v_OAqyni","confirmOverlay":"dPNA0TxsqyZCXIp9ipxx","confirmDialog":"yjdqWgSyVz39YozGiMc3","confirmActions":"T1Qye25braypSF4MaGET","divider":"AOuZDwhPKBn9XbvsRS_d","fieldset":"QnQ_XIVqLVDaqpysIdW5","layout":"O4FNiakiDPiy7TPwkroc","card":"dDwEbnVy1pHADesI6KtL","cardHeader":"oNXP75IxKkXLBBBAlTwv","eyebrow":"u7X97eyKICFl2_UFQ3KE","asideEyebrow":"pczVkaxP3ZG7JDRTUM2r","body":"lG6yeAhE3CxgHJZ4X0s7","field":"MzxTqOE3jQGBmRsh99A1","fieldTitle":"pXW4XerjQy0b3dxOPxiw","filterHeading":"nsfdvZ3QYFxsa4ZXeZe7","formats":"SghLMok5_SHtiyAFbfMQ","choice":"y9Y6b3Ni8Q2HqJIt1yBP","selected":"soheQdEFDIsOVHVNmtCw","radio":"jzv8jZiWF7NBWLSgBC0k","formatIcon":"oAaVYIHlHFq0s0OlugpY","filters":"Mhs6VM9jJcuS8feQXogt","filterCard":"xEUvbyb9V3BYKd1xv9zh","filterValue":"rghRT3z2In_h6FA2mCCl","chips":"YTG9Yu2HeyBnRrKHaWYf","chip":"qZFvDT9XEYEX02vaLEbE","chipAdd":"qHceRAdyzoEk5VXo5rA5","schedule":"nwMs3lgMP6RehUI4k9nn","recurrence":"TaLkekVKQSxRdZHp_IrJ","recurrenceType":"MT08ajYbOodBFSqSYrFR","recurringControls":"E4rjJmWRomPycrKrbvdn","ticketRow":"UL1APrfzeWEUwZcj6qe9","ticketEditor":"OrLAk9z0kfiTlYkOrmNp","addTicket":"VMFWTk04GNTNfjFfXb7O","aside":"zO1O2hivf4A3vShPRhvE","visibility":"BchTe1XQSeR9fIYFt8hu","toggleRow":"ta3RznGWMYheqbARdUgP","toggle":"yx1SPhnlgptdz990EgBD","on":"LQJcUuxcOHk1YdH739dC","warning":"qDF0DpEg5rz7I8vERdwQ","draftNote":"KYZchE4xVEXYFuScCZkJ","details":"cNHEn1Sn1DvtqiJ1itLr","detailsBody":"k8d89AxvOe7YphF_CDzW","cover":"QuLBR5XH9444KLpaJZrx","upload":"Gydv5VUuUF7vjRvikufg","coverEmpty":"e8YpA2PJ7vo9P2TEHx3z","coverEmptyIcon":"V3dbOMdOaW93yPWKmoh2","uploadRow":"_HOjpq4lSItujlsMthhw","fileInput":"_NCKMsVti_ALE62MpFsA","uploadButton":"unrzdvUtmqx4rF3z2UWw","uploadBusy":"lPJDgGYQUEFPfBmHQKa8","uploadIcon":"TjQGXnyw2LNWb178p35N","uploadHint":"KsyYOBH9PljAPwDPIFfe","uploadError":"zxjBUQl7CbWMln37CMpn","fieldError":"IX6FyUNQn8tTtDHL8RyO"});
+/* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = ({"timeControl":"G5MqN3QTDf0f1ZRP7n2c","root":"cuF89BwKIpGdzKThM6AU","header":"TP01_oU1_ToRX2QvbZgv","sections":"sleWB6ChmtSgnqg9lLsb","headingRow":"q59ZKFZI0ev6y_Q14lWc","actions":"_DzciE1nbrOwbp3SfFwb","occurrences":"_uA01EpZBXr_QEbag5Tw","occurrencesToggle":"br7GrpwgbEUkxGz_Y9Jt","occurrenceMenu":"TciIBgJ9ehsPdGPykGOI","occurrenceItem":"Whvsj7LdeFKOesoPFnRo","currentOccurrence":"Ce_BfoKKfLK8v_OAqyni","confirmOverlay":"dPNA0TxsqyZCXIp9ipxx","confirmDialog":"yjdqWgSyVz39YozGiMc3","confirmActions":"T1Qye25braypSF4MaGET","divider":"AOuZDwhPKBn9XbvsRS_d","fieldset":"QnQ_XIVqLVDaqpysIdW5","layout":"O4FNiakiDPiy7TPwkroc","card":"dDwEbnVy1pHADesI6KtL","cardHeader":"oNXP75IxKkXLBBBAlTwv","eyebrow":"u7X97eyKICFl2_UFQ3KE","asideEyebrow":"pczVkaxP3ZG7JDRTUM2r","body":"lG6yeAhE3CxgHJZ4X0s7","field":"MzxTqOE3jQGBmRsh99A1","fieldTitle":"pXW4XerjQy0b3dxOPxiw","filterHeading":"nsfdvZ3QYFxsa4ZXeZe7","formats":"SghLMok5_SHtiyAFbfMQ","choice":"y9Y6b3Ni8Q2HqJIt1yBP","selected":"soheQdEFDIsOVHVNmtCw","radio":"jzv8jZiWF7NBWLSgBC0k","formatIcon":"oAaVYIHlHFq0s0OlugpY","filters":"Mhs6VM9jJcuS8feQXogt","filterCard":"xEUvbyb9V3BYKd1xv9zh","filterValue":"rghRT3z2In_h6FA2mCCl","chips":"YTG9Yu2HeyBnRrKHaWYf","chip":"qZFvDT9XEYEX02vaLEbE","chipAdd":"qHceRAdyzoEk5VXo5rA5","schedule":"nwMs3lgMP6RehUI4k9nn","recurrence":"TaLkekVKQSxRdZHp_IrJ","recurrenceType":"MT08ajYbOodBFSqSYrFR","recurringControls":"E4rjJmWRomPycrKrbvdn","ticketRow":"UL1APrfzeWEUwZcj6qe9","ticketEditor":"OrLAk9z0kfiTlYkOrmNp","ticketEditorActions":"ZAx9W18UppAXfMRYRdvK","doneButton":"V2B5SWZsSLXf9Q7qjADt","addTicket":"VMFWTk04GNTNfjFfXb7O","aside":"zO1O2hivf4A3vShPRhvE","visibility":"BchTe1XQSeR9fIYFt8hu","toggleRow":"ta3RznGWMYheqbARdUgP","toggle":"yx1SPhnlgptdz990EgBD","on":"LQJcUuxcOHk1YdH739dC","warning":"qDF0DpEg5rz7I8vERdwQ","draftNote":"KYZchE4xVEXYFuScCZkJ","details":"cNHEn1Sn1DvtqiJ1itLr","detailsBody":"k8d89AxvOe7YphF_CDzW","cover":"QuLBR5XH9444KLpaJZrx","upload":"Gydv5VUuUF7vjRvikufg","coverEmpty":"e8YpA2PJ7vo9P2TEHx3z","coverEmptyIcon":"V3dbOMdOaW93yPWKmoh2","uploadRow":"_HOjpq4lSItujlsMthhw","fileInput":"_NCKMsVti_ALE62MpFsA","uploadButton":"unrzdvUtmqx4rF3z2UWw","uploadBusy":"lPJDgGYQUEFPfBmHQKa8","uploadIcon":"TjQGXnyw2LNWb178p35N","uploadHint":"KsyYOBH9PljAPwDPIFfe","uploadError":"zxjBUQl7CbWMln37CMpn","fieldError":"IX6FyUNQn8tTtDHL8RyO"});
 
 /***/ }),
 
@@ -6428,4 +6455,4 @@ __webpack_require__.r(__webpack_exports__);
 /***/ })
 
 }]);
-//# sourceMappingURL=src_Components_CreateEvent_EventEditorRoute_jsx.js.map?ver=4b6215c74b89f93915f0
+//# sourceMappingURL=src_Components_CreateEvent_EventEditorRoute_jsx.js.map?ver=c363a9b7f87fcd3c92cc

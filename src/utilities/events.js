@@ -78,6 +78,14 @@ export const eventRoutePayload = (event, { registrants = false } = {}) => ({
   ...(registrants ? { registrants_view: true } : {}),
 });
 
+// Registrants are held by the occurrence, never by the series: a recurring
+// event's row stands for every date at once, so there is no one list to open —
+// only the rows inside its occurrences view have one. The mapper reads the same
+// "Recurring" type for a series and for its occurrences, so what tells them
+// apart is the occurrence_id (null on a series row, by design).
+export const hasRegistrantList = (event) =>
+  event.recurrence !== "Recurring" || Boolean(event.occurrence_id);
+
 export const eventAdminPath = (selected, fallbackProvider = "offline") => {
   const provider = selected.provider || selected.type || fallbackProvider;
   const pathType = String(provider).toLowerCase() === "zoom" ? "zoom" : "offline";

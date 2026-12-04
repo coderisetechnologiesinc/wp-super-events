@@ -15,6 +15,7 @@ import EventCalendar from "./Events/EventCalendar";
 import styles from "./CalendarPage.module.scss";
 import { useServvStore } from "../../store/useServvStore";
 import { useEventsLogic } from "./Events/useEventsLogicMerged";
+import { hasRegistrantList } from "../../utilities/events";
 
 const EventsCalendarPage = () => {
   const settings = useServvStore((s) => s.settings);
@@ -165,20 +166,22 @@ const EventsCalendarPage = () => {
           >
             <EyeIcon className="event-action-icon" />
           </button>
-          <button
-            className="event-action-btn edit"
-            title="View registrants"
-            onClick={() =>
-              handleOpenEvent({
-                id: event.post_id,
-                type: event.type,
-                occurrence_id: event.occurrence_id,
-                registrants_view: true,
-              })
-            }
-          >
-            <UserCircleIcon className="event-action-icon" />
-          </button>
+          {hasRegistrantList(event) && (
+            <button
+              className="event-action-btn edit"
+              title="View registrants"
+              onClick={() =>
+                handleOpenEvent({
+                  id: event.post_id,
+                  type: event.type,
+                  occurrence_id: event.occurrence_id,
+                  registrants_view: true,
+                })
+              }
+            >
+              <UserCircleIcon className="event-action-icon" />
+            </button>
+          )}
           <button
             className="event-action-btn edit"
             title="Edit event"

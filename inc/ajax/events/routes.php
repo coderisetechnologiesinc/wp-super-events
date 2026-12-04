@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/qa/routes.php';
 require_once __DIR__ . '/bookings/routes.php';
 require_once __DIR__ . '/tickets/routes.php';
+require_once __DIR__ . '/check_in/routes.php';
 
 add_action('rest_api_init', function () {
     register_rest_route(servv_plugin_get_config('plugin_api_namespace'), '/event/(?P<post_id>\d+)', [
@@ -84,6 +85,10 @@ add_action('rest_api_init', function () {
             'page_size' => [
                 'required' => false,
             ],
+            'checked_in' => [
+                'type' => 'boolean',
+                'required' => false,
+            ],
         ],
     ]);
     register_rest_route(servv_plugin_get_config('plugin_api_namespace'), '/event/(?P<post_id>\d+)/registrants/resend', [
@@ -91,7 +96,7 @@ add_action('rest_api_init', function () {
         'callback' => 'servv_resend_event_registrants_emails',
         'permission_callback' => 'servv_validate_ajax_post_update_permissions',
     ]);
-    register_rest_route(servv_plugin_get_config('plugin_api_namespace'), '/event/(?P<post_id>\d+)/registrants/(?P<registrant_id>\d+)/resend', [
+    register_rest_route(servv_plugin_get_config('plugin_api_namespace'), '/event/(?P<post_id>\d+)/registrants/(?P<registrant_id>[A-Za-z0-9_-]+)/resend', [
         'methods'  => 'POST',
         'callback' => 'servv_resend_event_registrant_email',
         'permission_callback' => 'servv_validate_ajax_post_update_permissions',

@@ -465,7 +465,8 @@ const initialEvent = settings => {
       timezone,
       duration: Number(defaults.default_duration || 1) * 60,
       recurrence: null,
-      is_hidden: false
+      is_hidden: false,
+      add_qr_code: false
     },
     tickets: [],
     product: {
@@ -552,7 +553,7 @@ const recurrencePayload = (recurrence, isNew) => {
   if (Number(recurrence.end_times) > 0) payload.end_times = (0,_utilities_numbers__WEBPACK_IMPORTED_MODULE_1__.toInteger)(recurrence.end_times);else if (recurrence.end_date_time) payload.end_date_time = recurrence.end_date_time;
   return payload;
 };
-const eventPayload = (event, isNew, freePlan) => {
+const eventPayload = (event, isNew, freePlan, occurrence = null) => {
   const {
     meeting,
     filters
@@ -573,6 +574,9 @@ const eventPayload = (event, isNew, freePlan) => {
       duration: Number(meeting.duration),
       recurrence: meeting.recurrence ? recurrencePayload(meeting.recurrence, isNew) : null,
       is_hidden: Boolean(meeting.is_hidden),
+      ...(event.location === "offline" && !occurrence ? {
+        add_qr_code: Boolean(meeting.add_qr_code)
+      } : {}),
       [isNew ? "startTime" : "start_time"]: meeting.startTime,
       [isNew ? "eventType" : "type"]: type
     },
@@ -615,13 +619,13 @@ const eventPayload = (event, isNew, freePlan) => {
 // The event endpoint rejects an update that carries only registrants ("Invalid
 // meeting type"), so a manual registration resends the event as loaded with
 // the new registrants attached, the way the event form's registrants step does.
-const registrantsPayload = (data, location, freePlan, registrants) => eventPayload({
+const registrantsPayload = (data, location, freePlan, registrants, occurrence = null) => eventPayload({
   ...loadEvent(data, location),
   registrants: registrants.map(registrant => ({
     ...registrant,
     status: "create"
   }))
-}, false, freePlan);
+}, false, freePlan, occurrence);
 
 /***/ }),
 
@@ -1266,4 +1270,4 @@ __webpack_require__.r(__webpack_exports__);
 /***/ })
 
 }]);
-//# sourceMappingURL=src_Components_Pages_Integrations_ZoomSettingsPage_jsx.js.map?ver=64ed8f432551047e255c
+//# sourceMappingURL=src_Components_Pages_Integrations_ZoomSettingsPage_jsx.js.map?ver=7b6372b02ec19528931e

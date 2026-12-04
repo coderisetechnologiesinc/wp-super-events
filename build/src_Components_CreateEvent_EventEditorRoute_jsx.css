@@ -1231,6 +1231,21 @@
   border: 1px solid #d7c8f7;
   border-radius: 12px;
 }
+:is(#servv-wrap, .servv-ui) .ZAx9W18UppAXfMRYRdvK {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:is(#servv-wrap, .servv-ui) .ZAx9W18UppAXfMRYRdvK .V2B5SWZsSLXf9Q7qjADt {
+  border: 1px solid #c3a8f3;
+  background: #eae2fb;
+  color: #3a2080;
+  box-shadow: inset 5px 5px 12px #dfd6f3, inset -2px -2px 8px #fbfcfe;
+}
+:is(#servv-wrap, .servv-ui) .ZAx9W18UppAXfMRYRdvK .V2B5SWZsSLXf9Q7qjADt:hover:not(:disabled) {
+  border-color: #6436c9;
+  background: #e2d6fa;
+}
 :is(#servv-wrap, .servv-ui) .VMFWTk04GNTNfjFfXb7O {
   height: 40px;
   border: 1px dashed #bca4e8;

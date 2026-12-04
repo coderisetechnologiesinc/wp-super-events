@@ -3,6 +3,10 @@
 }
 
 .svv-wgt-v2 {
+  // Dark palette: the parts the browser paints for us — the <option> list, the
+  // scrollbars, the native checkboxes — have to come back dark as well.
+  color-scheme: dark;
+
   --pl-fill: rgba(255, 255, 255, 0.07);
   --pl-fill-hover: rgba(255, 255, 255, 0.11);
   --pl-fill-active: rgba(255, 255, 255, 0.15);
@@ -45,6 +49,15 @@
   .svv-shell__content {
     background: #1a1a1a;
     border-color: var(--svv-border);
+  }
+
+  // Polaris keeps its filter selects muted until hover — readable on the light
+  // skin's near-white fill, but on this scheme's translucent one the location
+  // and category values sat at 5:1 and read as placeholder text next to their
+  // own labels. Full scheme text, which is where the skin's hover already goes.
+  .svv-filters select,
+  .svv-pagination select {
+    color: var(--svv-text);
   }
 
   .svv-search {

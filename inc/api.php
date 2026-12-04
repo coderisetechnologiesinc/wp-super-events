@@ -269,6 +269,9 @@ function servvCreateEventSendRequest($postId, $postTitle, $event, $product, $typ
     if(!empty($servvEventId)) {
         $eventLocationType = get_post_meta($postId, 'servv_event_location_type', true);
     }
+    if ($eventLocationType === 'offline' && array_key_exists('add_qr_code', $event)) {
+        $requestBody['meeting']['add_qr_code'] = $event['add_qr_code'];
+    }
     $apiRoute = $eventLocationType == 'offline' ? '/offline/meetings' : '/zoom/meetings';
     if(!empty($servvEventId)) {
         $apiRoute .= '/'.$servvEventId;
